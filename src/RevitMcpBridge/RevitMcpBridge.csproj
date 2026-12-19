@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Build one flavour per Revit generation:  dotnet build -c Release -p:Flavor=net48|net8|net10
+       net48 -> Revit 2019-2024, net8 -> Revit 2025-2026, net10 -> Revit 2027 and later. -->
+  <PropertyGroup>
+    <Flavor Condition="'$(Flavor)' == ''">net8</Flavor>
+    <TargetFramework Condition="'$(Flavor)' == 'net48'">net48</TargetFramework>
+    <TargetFramework Condition="'$(Flavor)' == 'net8'">net8.0-windows</TargetFramework>
+    <TargetFramework Condition="'$(Flavor)' == 'net10'">net10.0-windows</TargetFramework>
+    <RevitApi Condition="'$(Flavor)' == 'net48'">2019.*</RevitApi>
+    <RevitApi Condition="'$(Flavor)' == 'net8'">2025.*</RevitApi>
+    <RevitApi Condition="'$(Flavor)' == 'net10'">2027.*</RevitApi>
+    <AssemblyName>RevitMcpBridge</AssemblyName>
+    <RootNamespace>RevitMcpBridge</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <PlatformTarget>x64</PlatformTarget>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <DebugType>none</DebugType>
+    <Version>1.0.0</Version>
+    <NoWarn>MSB3277;CS1701;CS1702;NU1603;NU1701;CS0618</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Nice3point.Revit.Api.RevitAPI" Version="$(RevitApi)" ExcludeAssets="runtime" PrivateAssets="all" />
+    <PackageReference Include="Nice3point.Revit.Api.RevitAPIUI" Version="$(RevitApi)" ExcludeAssets="runtime" PrivateAssets="all" />
+  </ItemGroup>
+  <!-- Old Revit (.NET Framework): the built-in C# 5 compiler and JSON serializer, so nothing extra is shipped. -->
+  <ItemGroup Condition="'$(Flavor)' == 'net48'">
+    <Reference Include="System.Web.Extensions" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+  <!-- New Revit (.NET 8 / 10): Roslyn, shipped next to the add-in. -->
+  <ItemGroup Condition="'$(Flavor)' != 'net48'">
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.11.0" />
+  </ItemGroup>
+</Project>

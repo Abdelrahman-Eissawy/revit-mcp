@@ -1,0 +1,6 @@
+[project]
+name = "revit-mcp"
+version = "1.0.0"
+description = "MCP server that lets Claude run C# inside a running Revit through the Revit MCP Bridge add-in"
+requires-python = ">=3.11"
+dependencies = ["mcp[cli]"]
